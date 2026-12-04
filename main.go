@@ -26,15 +26,15 @@ func main() {
 		),
 	)
 	// Chirpy status page
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET /api/healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte("OK"))
 	})
 	// Metrics
-	mux.HandleFunc("GET /metrics", apiCfg.metrics)
+	mux.HandleFunc("GET /api/metrics", apiCfg.metrics)
 	// Reset
-	mux.HandleFunc("POST /reset", apiCfg.reset)
+	mux.HandleFunc("POST /api/reset", apiCfg.reset)
 
 	serv := &http.Server{
 		Addr: ":" + port,
