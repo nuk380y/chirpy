@@ -32,9 +32,9 @@ func main() {
 		w.Write([]byte("OK"))
 	})
 	// Metrics
-	mux.HandleFunc("GET /api/metrics", apiCfg.metrics)
+	mux.HandleFunc("GET /admin/metrics", apiCfg.metrics)
 	// Reset
-	mux.HandleFunc("POST /api/reset", apiCfg.reset)
+	mux.HandleFunc("POST /admin/reset", apiCfg.reset)
 
 	serv := &http.Server{
 		Addr: ":" + port,
@@ -53,9 +53,16 @@ func (cfg *apiConfig) middlewareMetricsInc(next http.Handler) http.Handler {
 }
 
 func (cfg *apiConfig) metrics(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	metricMsg := fmt.Sprintf(`<html>
+	<body>
+	  <h1>Welcome, Chirpy Admin</h1>
+		<p>Chirpy has been visited %d times!</p>
+	</body>
+	</html>`, cfg.fileserverHits.Load())
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
-	fmt.Fprintf(w, "Hits: %d", cfg.fileserverHits.Load())
+	fmt.Fprintf(w, metricMsg)
 }
 
 func (cfg *apiConfig) reset(w http.ResponseWriter, r *http.Request) {
