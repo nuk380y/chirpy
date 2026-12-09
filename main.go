@@ -26,6 +26,8 @@ func main() {
 	)
 	// Chirpy status page
 	mux.HandleFunc("GET /api/healthz", handlerReady)
+	// Check if a Chirp meets the basic criteria.
+	mux.HandleFunc("POST /api/validate_chirp", validateJSON)
 	// Metrics
 	mux.HandleFunc("GET /admin/metrics", apiCfg.metrics)
 	// Reset
