@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"strings"
 )
 
 func validateJSON(w http.ResponseWriter, r *http.Request){
@@ -12,11 +13,7 @@ func validateJSON(w http.ResponseWriter, r *http.Request){
 	}
 
 	type ack struct {
-		Valid bool `json:"valid"`
-	}
-
-	chirpConfirmed := ack{
-		Valid: true,
+		Cleaned string `json:"cleaned_body"`
 	}
 
 	decoder := json.NewDecoder(r.Body)
@@ -29,6 +26,31 @@ func validateJSON(w http.ResponseWriter, r *http.Request){
 		respondWithError(w, 400, "Chirp is too long")
 	}
 	
+	// Let's try and keep a sense of decency...
+	censor := "****"
+	naughty := []string{"kerfuffle", "sharbert", "fornax"}
+	origChirp := strings.Split(params.Body, " ")
+	var cleaned []string
+
+	for i := 0; i < len(origChirp); i++ {
+		isProfane := false
+		for j := 0; j < len(naughty); j++ {
+			if strings.ToLower(origChirp[i]) == strings.ToLower(naughty[j]) {
+				isProfane = true
+			}
+		}
+
+		if isProfane {
+			cleaned = append(cleaned, censor)
+		} else {
+			cleaned = append(cleaned, origChirp[i])
+		}
+	}
+
+	chirpConfirmed := ack{
+		Cleaned: strings.Join(cleaned, " "),
+	}
+
 	respondWithJSON(w, 200, chirpConfirmed)
 }
 
